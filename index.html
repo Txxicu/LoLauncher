@@ -575,6 +575,13 @@
             user-select: none;
         }
 
+        .sponsor-amount {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 6px;
+            user-select: none;
+        }
+
         .thats-all {
             text-align: center;
             margin-top: 60px;
@@ -912,6 +919,16 @@
                          draggable="false">
                     <div class="sponsor-name">Romanych</div>
                     <div class="sponsor-role" id="role-sponsor-1">Sponsor</div>
+                    <div class="sponsor-amount">114 RUB</div>
+                </div>
+                <div class="sponsor-card reveal">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbtcpSY0yeTdjuWOs7hn25PiLhAaVbEXPyn5xyPfEQUA&s&ec=122227091"
+                         alt="Michikury"
+                         class="sponsor-avatar"
+                         draggable="false">
+                    <div class="sponsor-name">Michikury</div>
+                    <div class="sponsor-role" id="role-sponsor-2">Sponsor</div>
+                    <div class="sponsor-amount">100 RUB</div>
                 </div>
             </div>
 
@@ -1102,6 +1119,7 @@
             document.getElementById('role-tester-1').innerText = translations[lang].roleTester;
             document.getElementById('role-tester-2').innerText = translations[lang].roleTester;
             document.getElementById('role-sponsor-1').innerText = translations[lang].roleSponsor;
+            document.getElementById('role-sponsor-2').innerText = translations[lang].roleSponsor;
             document.getElementById('text-thats-all').innerText = translations[lang].textThatsAll;
 
             document.getElementById('q1').innerText = translations[lang].q1;
@@ -1343,7 +1361,21 @@
             resizeCanvas();
         }
 
+        // Сортировка спонсоров по сумме доната (больше → первым)
+        function sortSponsors() {
+            const container = document.querySelector('.sponsors-container');
+            if (!container) return;
+            const cards = Array.from(container.querySelectorAll('.sponsor-card'));
+            const getAmount = (card) => {
+                const el = card.querySelector('.sponsor-amount');
+                return el ? parseFloat(el.textContent.replace(/[^\d.]/g, '')) || 0 : 0;
+            };
+            cards.sort((a, b) => getAmount(b) - getAmount(a));
+            cards.forEach(card => container.appendChild(card));
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
+            sortSponsors();
             setRandomBackground();
 
             const userLang = navigator.language || navigator.userLanguage;
