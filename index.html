@@ -335,16 +335,17 @@
         .hero-content .btn {
             pointer-events: auto;
         }
+        /* Зона рисования: тянется на всю ширину экрана (неограниченно влево и вправо) */
         .draw-canvas {
             position: absolute;
             top: 0;
-            left: 0;
-            width: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100vw;
             height: 100%;
             z-index: 1;
             cursor: crosshair;
             touch-action: none;
-            /* allow drawing in empty space around buttons */
         }
         .draw-clear-btn {
             position: absolute;
@@ -399,11 +400,12 @@
             margin: 60px 0 30px 0;
         }
         .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center; /* неполная строка — по центру */
+            align-items: stretch;
             gap: 28px;
             margin-bottom: 40px;
-            align-items: stretch;
         }
         .card {
             background: var(--card-bg);
@@ -417,6 +419,7 @@
             flex-direction: column;
             height: 100%;
             min-width: 0; /* prevent overflow when grid squeezes */
+            flex: 0 0 calc((100% - 56px) / 3); /* 3 в ряд */
             box-sizing: border-box;
         }
         .card:hover {
@@ -682,14 +685,9 @@
             font-style: italic;
         }
 
-        @media (min-width: 960px) {
-            .grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-        @media (min-width: 1100px) {
-            .grid {
-                grid-template-columns: repeat(3, 1fr);
+        @media (max-width: 959px) {
+            .card {
+                flex: 0 0 calc((100% - 28px) / 2); /* 2 в ряд */
             }
         }
         @media (max-width: 600px) {
@@ -711,8 +709,10 @@
                 z-index: 200;
             }
             .grid {
-                grid-template-columns: 1fr;
                 gap: 20px;
+            }
+            .card {
+                flex: 0 0 100%; /* 1 в ряд */
             }
         }
 
@@ -1170,6 +1170,7 @@
             document.getElementById(`nav-${pageName}`).classList.add('active');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             initRevealObserver();
+            resizeDrawCanvas();
         }
 
         function toggleFaq(element) {
@@ -1273,6 +1274,8 @@
             }, 900);
         }, { passive: true });
 
+        let resizeDrawCanvas = function () {};
+
         function initDrawArea() {
             const canvas = document.getElementById('drawCanvas');
             const area = canvas ? canvas.parentElement : null;
@@ -1291,7 +1294,13 @@
             }
 
             function resizeCanvas() {
-                const rect = area.getBoundingClientRect();
+                // Холст растянут на всю ширину экрана, поэтому ширину берём у окна
+                // (clientWidth — без вертикального скроллбара, чтобы не было горизонтального)
+                const vw = document.documentElement.clientWidth || window.innerWidth;
+                const widthPx = vw + 'px';
+                if (canvas.style.width !== widthPx) canvas.style.width = widthPx;
+
+                const rect = canvas.getBoundingClientRect();
                 if (!rect.width || !rect.height) return;
                 const newDpr = window.devicePixelRatio || 1;
                 const w = Math.round(rect.width * newDpr);
@@ -1312,10 +1321,12 @@
                 if (backup.width && backup.height) {
                     ctx.save();
                     ctx.setTransform(1, 0, 0, 1, 0, 0);
-                    ctx.drawImage(backup, 0, 0);
+                    // рисунок держим по центру, чтобы он не "уезжал" при ресайзе
+                    ctx.drawImage(backup, (w - backup.width) / 2, 0);
                     ctx.restore();
                 }
             }
+            resizeDrawCanvas = resizeCanvas;
 
             function getPos(e) {
                 const rect = canvas.getBoundingClientRect();
@@ -1356,8 +1367,13 @@
             }
 
             // следим за реальным размером блока (логотип, шрифты, смена языка и т.д.)
-            if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe(area);
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(resizeCanvas).observe(area);
+                // ширина экрана тоже влияет (скроллбар появляется/исчезает, ресайз окна)
+                new ResizeObserver(resizeCanvas).observe(document.documentElement);
+            }
             window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
             resizeCanvas();
         }
 
