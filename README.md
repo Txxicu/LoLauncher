@@ -1,4 +1,4 @@
-<img width="494" height="58" alt="banner" src="https://github.com/user-attachments/assets/680ed32a-623e-40f7-8aac-9f1808258572" />
+<img width="494" height="58" alt="banner" src="https://txxicu.github.io/LoLauncher/images/banner.png" />
 
 This GitHub project hosts versions of the Minecraft launcher LoLauncher and also a website.
 
